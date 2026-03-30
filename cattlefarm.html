@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cattle Farm Management System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f1;
+    margin: 0;
+}
+
+header {
+    background: #2e7d32;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+.container {
+    width: 90%;
+    margin: 20px auto;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+h2 {
+    color: #2e7d32;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+}
+
+button {
+    background: #2e7d32;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1b5e20;
+}
+
+.cow-card {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 6px;
+    text-align: center;
+}
+
+th {
+    background: #2e7d32;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Cattle Farm Record System</h1>
+</header>
+
+<div class="container">
+
+    <!-- Add Cow -->
+    <div class="card">
+        <h2>Add New Cow</h2>
+        <input type="text" id="name" placeholder="Name">
+        <input type="text" id="breed" placeholder="Breed">
+        <input type="date" id="birthdate">
+        <input type="text" id="health" placeholder="Health Record">
+        <button onclick="addCow()">Add Cow</button>
+    </div>
+
+    <!-- Cow Records -->
+    <div id="cowContainer"></div>
+
+</div>
+
+<script>
+let cows = [];
+
+function addCow() {
+    const cow = {
+        id: Date.now(),
+        name: document.getElementById("name").value,
+        breed: document.getElementById("breed").value,
+        birthdate: document.getElementById("birthdate").value,
+        health: document.getElementById("health").value,
+        feeds: [],
+        milk: []
+    };
+
+    cows.push(cow);
+    displayCows();
+}
+
+function displayCows() {
+    const container = document.getElementById("cowContainer");
+    container.innerHTML = "";
+
+    cows.forEach(cow => {
+        const div = document.createElement("div");
+        div.className = "cow-card";
+
+        div.innerHTML = `
+            <h3>${cow.name} (${cow.breed})</h3>
+            <p>Birthdate: ${cow.birthdate}</p>
+            <p>Health: ${cow.health}</p>
+
+            <h4>Feeding</h4>
+            <input type="text" placeholder="Feed Type" id="feedType-${cow.id}">
+            <input type="number" placeholder="Amount (kg)" id="feedAmount-${cow.id}">
+            <input type="number" placeholder="Price" id="feedPrice-${cow.id}">
+            <button onclick="addFeed(${cow.id})">Add Feed</button>
+
+            <ul id="feedList-${cow.id}"></ul>
+
+            <h4>Milk Production</h4>
+            <input type="text" placeholder="Day" id="day-${cow.id}">
+            <input type="text" placeholder="Week" id="week-${cow.id}">
+            <input type="text" placeholder="Month" id="month-${cow.id}">
+            <input type="number" placeholder="Litres" id="milk-${cow.id}">
+            <button onclick="addMilk(${cow.id})">Add Milk</button>
+
+            <table>
+                <tr>
+                    <th>Day</th>
+                    <th>Week</th>
+                    <th>Month</th>
+                    <th>Litres</th>
+                </tr>
+                <tbody id="milkTable-${cow.id}"></tbody>
+            </table>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+function addFeed(id) {
+    const cow = cows.find(c => c.id === id);
+
+    const type = document.getElementById(`feedType-${id}`).value;
+    const amount = document.getElementById(`feedAmount-${id}`).value;
+    const price = document.getElementById(`feedPrice-${id}`).value;
+
+    cow.feeds.push({type, amount, price});
+
+    const list = document.getElementById(`feedList-${id}`);
+    const li = document.createElement("li");
+    li.textContent = `${type} - ${amount}kg - $${price}`;
+    list.appendChild(li);
+}
+
+function addMilk(id) {
+    const cow = cows.find(c => c.id === id);
+
+    const day = document.getElementById(`day-${id}`).value;
+    const week = document.getElementById(`week-${id}`).value;
+    const month = document.getElementById(`month-${id}`).value;
+    const litres = document.getElementById(`milk-${id}`).value;
+
+    cow.milk.push({day, week, month, litres});
+
+    const table = document.getElementById(`milkTable-${id}`);
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>${day}</td>
+        <td>${week}</td>
+        <td>${month}</td>
+        <td>${litres}</td>
+    `;
+
+    table.appendChild(row);
+}
+</script>
+
+</body>
+</html>
